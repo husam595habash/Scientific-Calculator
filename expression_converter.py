@@ -10,8 +10,6 @@ class Converter:
         self.operators = Stack()
 
         for token in tokens:
-            print("token", token)
-
             if is_number(token):
                 self.output.append(to_number(token))
             elif token == "(":
@@ -30,9 +28,6 @@ class Converter:
                 self.operators.push(token)
             else:
                 raise ValueError(f"Unknown token: '{token}'")
-
-            print("output", self.output)
-            print("operator stack", self.operators)
 
         while not self.operators.is_empty():
             top = self.operators.pop()

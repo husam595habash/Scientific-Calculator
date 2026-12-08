@@ -1,0 +1,95 @@
+import re
+
+from calculator import calculate
+
+OPERATOR_KEYS = ("÷", "×", "−", "+", "^", "%")   # symbols that need a number before them
+ENGINE_SYMBOLS = {"×": "*", "÷": "/", "−": "-"}  # what the engine understands
+MAX_LENGTH = 30                                   # longest expression the user can type
+
+
+class ExpressionInput:
+    def __init__(self):
+        self.text = ""                   # the expression, as shown on the display
+        self.result = "0"                # the last result
+        self.just_calculated = False     # True right after "=" shows a result
+
+    def add(self, text):
+        if text[0] in OPERATOR_KEYS:     # "x²" adds "^2", so look at the first character only
+            self.add_operator(text)
+        else:
+            self.add_text(text)
+
+    def add_text(self, text):
+        start = self.text
+        if self.just_calculated:
+            # "(" always starts a new expression; a digit continues from the result if it can
+            start = "" if text == "(" else (self.result_as_text() or "")
+        if not self.can_add(start, text):
+            return   # this key makes no sense here: ignore the click
+        self.text = start + text
+        self.just_calculated = False
+
+    def add_operator(self, text):
+        symbol = text[0]
+        if self.just_calculated:
+            start = self.result_as_text()
+            if start is None:
+                return   # cannot continue from this result
+            self.text = start   # continue from the result: 15 then + gives 15+
+            self.just_calculated = False
+
+        last = self.text[-1:]
+        negative_ok = symbol == "−" and (last in ("", "(") or last in ("×", "÷", "^", "%"))   # -3, (-3, 2^-3
+        if not negative_ok:
+            while self.text[-1:] in OPERATOR_KEYS:
+                self.text = self.text[:-1]   # 7+ then × replaces + with ×
+            if self.text == "" or self.text.endswith("("):
+                return   # nothing to operate on yet: ignore the click
+        if len(self.text) + len(text) > MAX_LENGTH:
+            return   # expression is too long: ignore the click
+        self.text += text
+
+    def can_add(self, start, text):
+        """True if text can be typed after start (a digit, a dot or a parenthesis)."""
+        last = start[-1:]
+        if len(start) + len(text) > MAX_LENGTH:
+            return False   # expression is too long
+        if text == ".":
+            number = re.search(r"[0-9.]*$", start).group()   # the number being typed
+            return "." not in number and last != ")"          # one dot per number
+        if text == "(":
+            return not (last.isdigit() or last in (")", "."))   # the engine has no 2(3)
+        if text == ")":
+            return start.count("(") > start.count(")") and (last.isdigit() or last in (")", "."))
+        return last != ")"   # a digit right after ")" would need an invisible ×
+
+    def result_as_text(self):
+        """The last result as expression text, or None if it cannot be used in a calculation."""
+        if "E" in self.result or "e" in self.result:
+            return None   # exponent form: the engine cannot read it
+        if len(self.result) > MAX_LENGTH:
+            return None   # too long to continue from
+        return self.result.replace("-", "−")   # same minus sign as the display
+
+    def backspace(self):
+        self.text = self.text[:-1]   # delete the last character
+        self.just_calculated = False
+
+    def clear(self):
+        self.text = ""
+        self.result = "0"
+        self.just_calculated = False
+
+    def equals(self):
+        expression = self.text
+        while expression[-1:] in OPERATOR_KEYS + ("(",):
+            expression = expression[:-1]   # "8884^" is calculated as "8884"
+        expression += ")" * (expression.count("(") - expression.count(")"))   # "(2+3" is calculated as "(2+3)"
+        for symbol, engine_symbol in ENGINE_SYMBOLS.items():
+            expression = expression.replace(symbol, engine_symbol)
+        try:
+            self.result = calculate(expression)
+        except ValueError:
+            self.just_calculated = False   # bad expression: show nothing, the user keeps editing
+            return
+        self.just_calculated = True

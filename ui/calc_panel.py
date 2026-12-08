@@ -1,0 +1,94 @@
+import tkinter as tk
+
+from ui import theme
+from ui.expression_input import ExpressionInput
+from ui.widgets.display import Display
+from ui.widgets.rounded_button import RoundedButton
+
+NUMBER_ROWS = [
+    ["7", "8", "9"],
+    ["4", "5", "6"],
+    ["1", "2", "3"],
+    ["0", "."],
+]
+
+FUNCTION_ROWS = [
+    ["sin", "cos", "tan", "(", ")", "⌫"],
+    ["ln", "log", "√", "x²", "x³", "xʸ"],
+    ["1/x", "x!", "%", "mod", "±", "C"],
+]
+
+FUNCTION_INSERT = {"(": "(", ")": ")", "x²": "^2", "x³": "^3", "xʸ": "^", "mod": "%"}
+
+OPERATORS = ["÷", "×", "−", "+"]
+
+
+class CalcPanel(tk.Frame):
+    def __init__(self, parent):
+        super().__init__(parent, bg=theme.PANEL_BG)
+
+        tk.Label(self, text="Calculator", font=theme.FONT_TITLE,
+                 bg=theme.PANEL_BG, fg=theme.TEXT).pack(padx=theme.PADDING, pady=theme.PADDING, anchor="w")
+
+        self.input = ExpressionInput()   # owns the expression and the typing rules
+
+        self.display = Display(self)
+        self.display.pack(fill="x", padx=theme.PADDING, pady=(0, theme.PADDING))
+
+        self.build_functions()
+
+        keypad = tk.Frame(self, bg=theme.PANEL_BG)
+        keypad.pack(fill="x", padx=theme.PADDING)
+        for column in range(4):
+            keypad.columnconfigure(column, weight=1, uniform="keys")
+        self.build_numbers(keypad)
+        self.build_operators(keypad)
+        self.build_equals(keypad)
+
+    def build_numbers(self, keypad):
+        for row, texts in enumerate(NUMBER_ROWS):
+            for column, text in enumerate(texts):
+                button = RoundedButton(keypad, text, command=lambda t=text: self.press(t), style="number")
+                button.grid(row=row, column=column, padx=3, pady=4, sticky="ew")
+
+    def build_operators(self, keypad):
+        for row, text in enumerate(OPERATORS):
+            button = RoundedButton(keypad, text, command=lambda t=text: self.press(t), style="operator")
+            button.grid(row=row, column=3, padx=3, pady=4, sticky="ew")
+
+    def build_equals(self, keypad):
+        button = RoundedButton(keypad, "=", command=self.on_equals, style="equals")
+        button.grid(row=3, column=2, padx=3, pady=4, sticky="ew")   # the empty spot next to "."
+
+    def build_functions(self):
+        functions = tk.Frame(self, bg=theme.PANEL_BG)
+        functions.pack(fill="x", padx=theme.PADDING)
+        for column in range(6):
+            functions.columnconfigure(column, weight=1, uniform="functions")
+        for row, labels in enumerate(FUNCTION_ROWS):
+            for column, label in enumerate(labels):
+                style = "clear" if label == "C" else "function"
+                button = RoundedButton(functions, label, command=lambda l=label: self.on_function(l), style=style)
+                button.grid(row=row, column=column, padx=3, pady=4, sticky="ew")
+
+    def on_function(self, label):
+        if label == "C":
+            self.input.clear()
+            self.refresh()
+        elif label == "⌫":
+            self.input.backspace()
+            self.refresh()
+        elif label in FUNCTION_INSERT:
+            self.press(FUNCTION_INSERT[label])
+
+    def on_equals(self):
+        self.input.equals()
+        self.refresh()
+
+    def press(self, text):
+        self.input.add(text)
+        self.refresh()
+
+    def refresh(self):
+        self.display.set_expression(self.input.text)
+        self.display.set_result(self.input.result)

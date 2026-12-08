@@ -1,46 +1,20 @@
+from evaluator import Evaluator
+from tokenizer import Tokenizer
+from expression_converter import Converter
+from utils import format_result
 
-import tkinter as tk
+if __name__ == "__main__":
+    expression = input("expression: ")
+    tokenizer = Tokenizer()
+    tokens = tokenizer.tokenize(expression)
+    print("tokens = ", tokens)
 
-root = tk.Tk()
-root.geometry("600x250")
-root.configure(bg="#F3F5F6")
+    converter = Converter()
+    converted = converter.convert(tokens)
 
-# Display container
-display = tk.Frame(
-    root,
-    bg="#E9EEF0",
-    padx=25,
-    pady=20,
-    highlightbackground="#FFFFFF",
-    highlightthickness=2
-)
-display.pack(fill="both", padx=20, pady=20, expand=True)
+    print("converted = ", converted)
 
+    evaluator = Evaluator()
+    result = evaluator.evaluate(converted)
 
-# Right side
-right = tk.Frame(display, bg="#E9EEF0")
-right.pack(side="right", anchor="e")
-
-# Expression Entry
-expression_entry = tk.Entry(
-    right,
-    font=("Arial", 22),
-    bg="#E9EEF0",
-    fg="#555D63",
-    justify="right",
-    relief="flat",
-    bd=0,
-    insertbackground="#204B39"
-)
-
-# Result
-result = tk.Label(
-    right,
-    text="5",
-    font=("Arial", 42, "bold"),
-    bg="#E9EEF0",
-    fg="#17252B"
-)
-result.pack(anchor="e")
-
-root.mainloop()
+    print("result = ", format_result(result))

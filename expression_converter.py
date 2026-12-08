@@ -1,22 +1,13 @@
 from Stack import Stack
 from utils import is_number, to_number
 
-OPERATORS = ("+", "-", "*", "/", "%", "^")
+from constants import OPERATORS
 
 
 class Converter:
-    def __init__(self, debug=False):
-        self.debug = debug
-
-
-
-    def convert(self, expression):
+    def convert(self, tokens):
         self.output = []
         self.operators = Stack()
-
-        print("expression = ", expression)
-        tokens = expression.split()
-        print("tokens = ", tokens)
 
         for token in tokens:
             print("token", token)
@@ -30,7 +21,9 @@ class Converter:
                     self.output.append(self.operators.pop())
                 if self.operators.is_empty():
                     raise ValueError("Mismatched parentheses: missing '('")
-                self.operators.pop()  # discard the "("
+                self.operators.pop()
+            elif token == "neg":
+                self.operators.push(token)
             elif token in OPERATORS:
                 while not self.operators.is_empty() and self.should_pop(self.operators.peek(), token):
                     self.output.append(self.operators.pop())
@@ -47,7 +40,7 @@ class Converter:
                 raise ValueError("Mismatched parentheses: missing ')'")
             self.output.append(top)
 
-        return " ".join(map(str, self.output))
+        return self.output
 
     def should_pop(self, top, token):
         top_precedence = self.get_precedence(top)
@@ -61,11 +54,13 @@ class Converter:
             return 1
         if op in ("*", "/", "%"):
             return 2
-        if op == "^":
+        if op == "neg":
             return 3
+        if op == "^":
+            return 4
         return 0
 
 
 if __name__ == "__main__":
-    conv = Converter(debug=True)
-    print(conv.convert("1 2"))
+    conv = Converter()
+    print(conv.convert(["neg","(","2","-","3",")"]))

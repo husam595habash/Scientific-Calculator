@@ -1,0 +1,33 @@
+# Colors, fonts and sizes used by the whole UI.
+
+WINDOW_TITLE = "Scientific Calculator"
+WINDOW_SIZE = "1100x700"
+WINDOW_MIN_SIZE = (900, 600)
+
+# colors
+BG = "#F3F5F6"
+PANEL_BG = "#FFFFFF"
+GREEN_DARK = "#1B5E4A"
+GREEN_LIGHT = "#D6EBE3"
+TEXT = "#1F2A30"
+TEXT_MUTED = "#6B7780"
+SHADOW = "#CBD2D6"
+
+# fonts
+FONT_FAMILY = "Helvetica"
+FONT_TITLE = (FONT_FAMILY, 20, "bold")
+FONT_SUBTITLE = (FONT_FAMILY, 12)
+FONT_BUTTON = (FONT_FAMILY, 14, "bold")
+
+# spacing
+PADDING = 16
+
+# (background, text)
+BUTTON_STYLES = {
+    "number":   ("#FFFFFF", "#1F2A30"),
+    "function": ("#E6EAEC", "#1F2A30"),
+    "operator": ("#D6EBE3", "#1B5E4A"),
+    "equals":   ("#1B5E4A", "#FFFFFF"),
+    "clear":    ("#FADADA", "#C0392B"),
+    "toggle":   ("#E6EAEC", "#1F2A30"),
+}

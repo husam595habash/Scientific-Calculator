@@ -20,6 +20,10 @@ class Evaluator:
                 if stack.size() < 1:
                     raise ValueError("Missing operand for '-'")
                 stack.push(-stack.pop())
+            elif token == "√":
+                if stack.size() < 1:
+                    raise ValueError("Missing operand for '√'")
+                stack.push(self.square_root(stack.pop()))
             elif token in OPERATORS:
                 if stack.size() < 2:
                     raise ValueError(f"Missing operand for '{token}'")
@@ -33,19 +37,28 @@ class Evaluator:
             raise ValueError("Invalid expression")
         return stack.pop()
 
+    def square_root(self, value):
+        if value < 0:
+            raise ValueError("Square root of a negative number")
+        if isinstance(value, Decimal):
+            return value.sqrt()   # huge results are Decimals: math.sqrt would overflow
+        try:
+            return math.sqrt(value)
+        except OverflowError:   # integer too big for a float
+            return Decimal(value).sqrt()
+
     def apply(self, operator, a, b):
         if (operator in ("/", "%") and b == 0) or (operator == "^" and a == 0 and b < 0):
             raise ValueError(f"Division by zero for '{operator}'")
         if operator == "^" and a < 0 and b != int(b):
             raise ValueError("Negative base with fractional exponent")
 
-        # huge or tiny results (beyond ~300 digits either way) are computed with Decimal -> exponent form
         too_big = (isinstance(a, Decimal) or isinstance(b, Decimal)
                    or (operator == "^" and a != 0 and abs(b * math.log10(abs(a))) > 300))
         if too_big:
             try:
                 return OPS[operator](Decimal(str(a)), Decimal(str(b)))
-            except ArithmeticError:  # Overflow, InvalidOperation, ...
+            except ArithmeticError:  # Overflow, InvalidOperation
                 raise ValueError("Result is too large")
 
         result = OPS[operator](a, b)

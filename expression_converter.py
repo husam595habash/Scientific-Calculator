@@ -20,7 +20,7 @@ class Converter:
                 if self.operators.is_empty():
                     raise ValueError("Mismatched parentheses: missing '('")
                 self.operators.pop()
-            elif token == "neg":
+            elif token in ("neg", "√"):
                 self.operators.push(token)
             elif token in OPERATORS:
                 while not self.operators.is_empty() and self.should_pop(self.operators.peek(), token):
@@ -49,7 +49,7 @@ class Converter:
             return 1
         if op in ("*", "/", "%"):
             return 2
-        if op == "neg":
+        if op in ("neg", "√"):
             return 3
         if op == "^":
             return 4

@@ -11,6 +11,8 @@ NUMBER_ROWS = [
     ["0", "."],
 ]
 
+OPERATORS = ["÷", "×", "−", "+"]   
+
 
 class CalcPanel(tk.Frame):
     def __init__(self, parent):
@@ -24,15 +26,23 @@ class CalcPanel(tk.Frame):
         self.display = Display(self)
         self.display.pack(fill="x", padx=theme.PADDING, pady=(0, theme.PADDING))
 
-        self.build_numbers()
-
-    def build_numbers(self):
         keypad = tk.Frame(self, bg=theme.PANEL_BG)
-        keypad.pack(padx=theme.PADDING, anchor="w")
+        keypad.pack(fill="x", padx=theme.PADDING)
+        for column in range(4):
+            keypad.columnconfigure(column, weight=1, uniform="keys")   # equal columns that fill the width
+        self.build_numbers(keypad)
+        self.build_operators(keypad)
+
+    def build_numbers(self, keypad):
         for row, texts in enumerate(NUMBER_ROWS):
             for column, text in enumerate(texts):
                 button = RoundedButton(keypad, text, command=lambda t=text: self.on_button(t), style="number")
-                button.grid(row=row, column=column, padx=3, pady=4)
+                button.grid(row=row, column=column, padx=3, pady=4, sticky="ew")
+
+    def build_operators(self, keypad):
+        for row, text in enumerate(OPERATORS):
+            button = RoundedButton(keypad, text, command=lambda t=text: self.on_button(t), style="operator")
+            button.grid(row=row, column=3, padx=3, pady=4, sticky="ew")
 
     def on_button(self, text):
         self.expression += text                       # add the clicked text to the expression

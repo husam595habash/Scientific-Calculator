@@ -13,7 +13,7 @@ class RoundedButton(tk.Canvas):
         self.radius = radius
         self.fill, self.fg = theme.BUTTON_STYLES[style]
 
-        self.bind("<Configure>", lambda event: self.draw())   # redraw when the size changes
+        self.bind("<Configure>", lambda event: self.draw())
         self.bind("<ButtonRelease-1>", self.on_click)
 
     def draw(self):

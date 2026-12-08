@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from ui import theme
+from ui.widgets.shapes import rounded_rect
 
 
 class RoundedButton(tk.Canvas):
@@ -15,17 +16,11 @@ class RoundedButton(tk.Canvas):
         self.bind("<Configure>", lambda event: self.draw())   # redraw when the size changes
         self.bind("<ButtonRelease-1>", self.on_click)
 
-    def rounded_rect(self, x1, y1, x2, y2, color):
-        r = self.radius
-        points = [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,
-                  x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
-        self.create_polygon(points, smooth=True, fill=color, outline="")
-
     def draw(self):
         self.delete("all")
         w, h = self.winfo_width(), self.winfo_height()
-        self.rounded_rect(1, 3, w - 1, h - 1, theme.SHADOW)   # shadow (drawn first)
-        self.rounded_rect(1, 1, w - 1, h - 3, self.fill)      # body
+        rounded_rect(self, 1, 3, w - 1, h - 1, self.radius, theme.SHADOW)   # shadow (drawn first)
+        rounded_rect(self, 1, 1, w - 1, h - 3, self.radius, self.fill)      # body
         self.create_text(w / 2, (h - 2) / 2, text=self.text, fill=self.fg, font=self.font)
 
     def on_click(self, event):

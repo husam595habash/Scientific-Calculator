@@ -1,6 +1,7 @@
 import tkinter as tk
 
 from ui import theme
+from ui.widgets.display import Display
 from ui.widgets.rounded_button import RoundedButton
 
 NUMBER_ROWS = [
@@ -18,6 +19,11 @@ class CalcPanel(tk.Frame):
         tk.Label(self, text="Calculator", font=theme.FONT_TITLE,
                  bg=theme.PANEL_BG, fg=theme.TEXT).pack(padx=theme.PADDING, pady=theme.PADDING, anchor="w")
 
+        self.expression = ""
+
+        self.display = Display(self)
+        self.display.pack(fill="x", padx=theme.PADDING, pady=(0, theme.PADDING))
+
         self.build_numbers()
 
     def build_numbers(self):
@@ -29,4 +35,5 @@ class CalcPanel(tk.Frame):
                 button.grid(row=row, column=column, padx=3, pady=4)
 
     def on_button(self, text):
-        print("clicked", text)   # later: add the text to the expression
+        self.expression += text                       # add the clicked text to the expression
+        self.display.set_expression(self.expression)

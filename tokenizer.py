@@ -20,8 +20,8 @@ class Tokenizer:
                     number = ""
                 if ch == "-" and (not tokens or tokens[-1] in OPERATORS + ("(", "neg", "√")):
                     tokens.append("neg")  # unary minus: -3, 2*-3, (-3), --3
-                elif ch == "√":
-                    tokens.append(ch)   # square root: √9, √(4+5)
+                elif ch in ("√", "!"):
+                    tokens.append(ch)   # square root: √9, √(4+5)    factorial: 5!, (2+3)!
                 elif ch in OPERATORS + ("(", ")"):
                     tokens.append(ch)
                 elif ch != " ":

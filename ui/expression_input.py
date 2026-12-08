@@ -57,11 +57,13 @@ class ExpressionInput:
         if text == ".":
             number = re.search(r"[0-9.]*$", start).group()   # the number being typed
             return "." not in number and last != ")"          # one dot per number
+        if text == "!":
+            return last.isdigit() or last in (")", "!")   # factorial comes after a number
         if text == "(":
-            return not (last.isdigit() or last in (")", "."))   # the engine has no 2(3)
+            return not (last.isdigit() or last in (")", ".", "!"))   # the engine has no 2(3)
         if text == ")":
-            return start.count("(") > start.count(")") and (last.isdigit() or last in (")", "."))
-        return last != ")"   # a digit right after ")" would need an invisible ×
+            return start.count("(") > start.count(")") and (last.isdigit() or last in (")", ".", "!"))
+        return last not in (")", "!")   # a digit right after ")" or "!" would need an invisible ×
 
     def result_as_text(self):
         """The last result as expression text, or None if it cannot be used in a calculation."""

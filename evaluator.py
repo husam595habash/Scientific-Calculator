@@ -20,6 +20,10 @@ class Evaluator:
                 if stack.size() < 1:
                     raise ValueError("Missing operand for '-'")
                 stack.push(-stack.pop())
+            elif token == "!":
+                if stack.size() < 1:
+                    raise ValueError("Missing operand for '!'")
+                stack.push(self.factorial(stack.pop()))
             elif token == "√":
                 if stack.size() < 1:
                     raise ValueError("Missing operand for '√'")
@@ -36,6 +40,14 @@ class Evaluator:
         if stack.size() != 1:
             raise ValueError("Invalid expression")
         return stack.pop()
+
+    def factorial(self, value):
+        if isinstance(value, Decimal) or value < 0 or value != int(value):
+            raise ValueError("Factorial needs a whole number from 0 to 170")
+        if value > 170:
+            raise ValueError("Factorial is too large")   # 171! does not fit in a float
+        result = math.factorial(int(value))
+        return result if value <= 20 else float(result)   # big ones are shown in exponent form
 
     def square_root(self, value):
         if value < 0:

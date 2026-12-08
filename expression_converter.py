@@ -20,6 +20,8 @@ class Converter:
                 if self.operators.is_empty():
                     raise ValueError("Mismatched parentheses: missing '('")
                 self.operators.pop()
+            elif token == "!":
+                self.output.append(token)
             elif token in ("neg", "√"):
                 self.operators.push(token)
             elif token in OPERATORS:

@@ -1,6 +1,5 @@
 import re
 from decimal import Decimal, InvalidOperation
-from unittest import result
 
 from calculator import calculate
 import constants
@@ -14,6 +13,10 @@ class ExpressionInput:
         self.text = text                  # the expression, as shown on the display
         self.result = "0"                # the last result
         self.just_calculated = False     # True right after "=" shows a result
+        self.degrees = True
+
+    def set_degrees(self, degrees):
+        self.degrees = degrees
 
     def add(self, text):
         if text[0] in constants.OPERATORS:     # "x²" adds "^2", so look at the first character only
@@ -97,7 +100,7 @@ class ExpressionInput:
         expression = expression.replace("×", "*")  # engine understands * not ×
 
         try:
-            self.result = calculate(expression)
+            self.result = calculate(expression, self.degrees)
         except ValueError:
             self.just_calculated = False   # bad expression: show nothing, the user keeps editing
             return

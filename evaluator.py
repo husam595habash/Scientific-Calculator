@@ -16,11 +16,14 @@ OPS = {"+": add,
        "/": truediv,
        "%": mod,
        "^": pow}
+ANGLE_FUNCTIONS = ("sin", "cos", "tan")
+TRIG_DECIMALS = 12 # sin(180) gives 1.2e-16 without rounding
 MATH_FUNCTIONS = {"sin": math.sin, "cos": math.cos, "tan": math.tan, "log": math.log10, "ln": math.log}
 
 class Evaluator:
 
-    def __init__(self):
+    def __init__(self, degrees=True):
+        self.degrees = degrees
         context = getcontext()
         context.prec = DECIMAL_PRECISION
         context.Emax = MAX_EMAX
@@ -64,10 +67,16 @@ class Evaluator:
     def apply_function(self, token, value):
         if token in ("ln", "log") and value <= 0:
             raise ValueError(f"'{token}' needs a number above 0")
+        if token in ANGLE_FUNCTIONS and self.degrees:
+            if token == "tan" and value % 180 == 90:
+                raise ValueError("tan is undefined for this angle")
+            value = math.radians(value)
         try:
             result = MATH_FUNCTIONS[token](value)
         except (OverflowError, ValueError):
             raise ValueError("Result is too large")
+        if token in ANGLE_FUNCTIONS:
+            return round(result, TRIG_DECIMALS)
         return result
 
     def factorial(self, value):

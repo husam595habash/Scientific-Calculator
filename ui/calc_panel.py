@@ -1,6 +1,6 @@
 import tkinter as tk
 
-from constants import FUNCTIONS
+from constants import FUNCTIONS, DEGREES, RADIANS
 from ui import theme
 from ui.expression_input import ExpressionInput
 from ui.widgets.display import Display
@@ -39,6 +39,7 @@ class CalcPanel(tk.Frame):
         self.display = Display(self)
         self.display.pack(fill="x", padx=theme.PADDING, pady=(0, theme.PADDING))
 
+        self.build_modes()
         self.build_functions()
 
         keypad = tk.Frame(self, bg=theme.PANEL_BG)
@@ -48,6 +49,7 @@ class CalcPanel(tk.Frame):
         self.build_numbers(keypad)
         self.build_operators(keypad)
         self.build_equals(keypad)
+        self.refresh()
 
     def build_numbers(self, keypad):
         for row, texts in enumerate(NUMBER_ROWS):
@@ -63,6 +65,17 @@ class CalcPanel(tk.Frame):
     def build_equals(self, keypad):
         button = RoundedButton(keypad, "=", command=self.on_equals, style="equals")
         button.grid(row=3, column=2, padx=3, pady=4, sticky="ew")   # the empty spot next to "."
+
+    def build_modes(self):
+        modes_frame = tk.Frame(self, bg=theme.PANEL_BG)
+        modes_frame.pack(fill="x", padx=theme.PADDING)
+        for column in range(FUNCTION_COLUMNS_NUMBER):
+            modes_frame.columnconfigure(column, weight=1, uniform="modes")
+        self.mode_buttons = {}
+        for column, label in enumerate((DEGREES, RADIANS)):
+            button = RoundedButton(modes_frame, label, command=lambda mode=label: self.on_mode(mode), style="function", radius=22)
+            button.grid(row=0, column=column, padx=3, pady=4, sticky="ew")
+            self.mode_buttons[label] = button
 
     def build_functions(self):
         functions_frame = tk.Frame(self, bg=theme.PANEL_BG)
@@ -92,9 +105,13 @@ class CalcPanel(tk.Frame):
             self.input.one_over()
             self.refresh()
         elif label in FUNCTIONS:
-            self.press(label + "(")   
+            self.press(label + "(")
         elif label in FUNCTION_INSERT:
             self.press(FUNCTION_INSERT[label])
+
+    def on_mode(self, mode):
+        self.input.set_degrees(mode == DEGREES)
+        self.refresh()
 
     def on_equals(self):
         self.input.equals()
@@ -107,3 +124,6 @@ class CalcPanel(tk.Frame):
     def refresh(self):
         self.display.set_expression(self.input.text)
         self.display.set_result(self.input.result)
+        active = DEGREES if self.input.degrees else RADIANS
+        for mode, button in self.mode_buttons.items():
+            button.set_style("equals" if mode == active else "function")

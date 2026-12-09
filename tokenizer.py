@@ -1,5 +1,5 @@
-
-from constants import OPERATORS, FUNCTIONS, CONSTANTS
+from enums import Operator, Unary, Function, find
+from constants import CONSTANTS
 
 
 class Tokenizer:
@@ -31,8 +31,6 @@ class Tokenizer:
                     number = ""
                 self.add_word(word, tokens)
                 word = ""
-
-
                 self.add_symbol(ch, tokens)
         if number:
             tokens.append(number)
@@ -46,24 +44,26 @@ class Tokenizer:
             return
         if word in CONSTANTS:
             tokens.append(str(CONSTANTS[word]))
-        elif word in FUNCTIONS:
-            tokens.append(word)
+        elif find(Function, word):
+            tokens.append(find(Function, word))
         else:
             raise ValueError(f"Invalid word '{word}'")
 
-
     @staticmethod
     def add_symbol(ch, tokens):
-        if ch == "-" and (not tokens or tokens[-1] in OPERATORS + ("(", "neg", "√")):
-            tokens.append("neg")  # unary minus: -3, 2*-3, (-3), --3
-        elif ch in OPERATORS + ("(", ")", "√", "!"):
+        after_operator = tokens and (isinstance(tokens[-1], Operator) or tokens[-1] in ("(", Unary.NEG, Unary.SQRT))
+        if ch == "-" and (not tokens or after_operator):
+            tokens.append(Unary.NEG)  # -3, 2*-3, (-3), --3
+        elif find(Operator, ch):
+            tokens.append(find(Operator, ch))
+        elif ch in ("(", ")"):
             tokens.append(ch)
+        elif find(Unary, ch):
+            tokens.append(find(Unary, ch))
         elif ch != " ":
             raise ValueError(f"Unexpected character '{ch}'")
 
+
 if __name__ == "__main__":
     expression = input("Expression: ")
-    tokenizer = Tokenizer()
-    tokens = tokenizer.tokenize(expression)
-    print(tokens)
-
+    print(Tokenizer().tokenize(expression))

@@ -1,19 +1,24 @@
 from Stack import Stack
 from utils import is_number, to_number
 
-from constants import OPERATORS, FUNCTIONS
+from enums import Operator, Unary, Function
 
 
 class Converter:
-    PRECEDENCE = {"+": 1, "-": 1, "*": 2, "/": 2, "%": 2, "neg": 3, "√": 3, "^": 4}
 
     def convert(self, tokens):
         output = []
         operators = Stack()
 
         for token in tokens:
-            if is_number(token):
-                output.append(to_number(token))
+            if isinstance(token, Operator):
+                while not operators.is_empty() and self.should_pop(operators.peek(), token):
+                    output.append(operators.pop())
+                operators.push(token)
+            elif token is Unary.FACTORIAL:
+                output.append(token)
+            elif isinstance(token, (Unary, Function)):
+                operators.push(token)
             elif token == "(":
                 operators.push(token)
             elif token == ")":
@@ -21,19 +26,11 @@ class Converter:
                     output.append(operators.pop())
                 if operators.is_empty():  # this condition for missing '('
                     raise ValueError("Mismatched parentheses: missing '('")
-                operators.pop() # pop '('
-                if not operators.is_empty() and operators.peek() in FUNCTIONS:
-                    output.append(operators.pop())   
-            elif token == "!":
-                output.append(token)
-            elif token in ("neg", "√"):
-                operators.push(token)
-            elif token in FUNCTIONS:
-                operators.push(token)
-            elif token in OPERATORS:
-                while not operators.is_empty() and self.should_pop(operators.peek(), token):
+                operators.pop()  # pop '('
+                if not operators.is_empty() and isinstance(operators.peek(), Function):
                     output.append(operators.pop())
-                operators.push(token)
+            elif is_number(token):
+                output.append(to_number(token))
             else:
                 raise ValueError(f"Unknown token: '{token}'")
 
@@ -47,16 +44,15 @@ class Converter:
 
     def should_pop(self, top, token):
         top_precedence = self.get_precedence(top)
-        token_precedence = self.get_precedence(token)
-        if token == "^":
-            return top_precedence > token_precedence
-        return top_precedence >= token_precedence
+        if token is Operator.POW:
+            return top_precedence > token.precedence
+        return top_precedence >= token.precedence
 
     @staticmethod
     def get_precedence(op):
-        return Converter.PRECEDENCE.get(op, 0)
+        return getattr(op, "precedence", 0)   # "(" and functions have none
 
 
 if __name__ == "__main__":
-    conv = Converter()
-    print(conv.convert(["neg","(","2","-","3",")"]))
+    from tokenizer import Tokenizer
+    print(Converter().convert(Tokenizer().tokenize("-(2-3)")))

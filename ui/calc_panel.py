@@ -81,6 +81,9 @@ class CalcPanel(tk.Frame):
         elif label == "⌫":
             self.input.backspace()
             self.refresh()
+        elif label == "±":
+            self.input.negate()
+            self.refresh()
         elif label in FUNCTION_INSERT:
             self.press(FUNCTION_INSERT[label])
 

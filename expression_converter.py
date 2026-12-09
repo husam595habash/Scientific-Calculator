@@ -6,7 +6,7 @@ from constants import OPERATORS
 
 
 class Converter:
-    PRECEDENCE = {"+": 1, "-": 1, "*": 2, "/": 2, "%": 3, "neg": 3, "√": 3, "^": 4}
+    PRECEDENCE = {"+": 1, "-": 1, "*": 2, "/": 2, "%": 2, "neg": 3, "√": 3, "^": 4}
 
     def convert(self, tokens):
         output = []

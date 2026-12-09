@@ -4,12 +4,12 @@ from calculator import calculate
 import constants
 
 MAX_LENGTH = 30                                   # longest expression the user can type
-SIGN_ALLOW_AFTER = ("", "(", "×", "^", "%")
+SIGN_ALLOW_AFTER = ("", "(", "×", "^", "%", "/")
 
 
 class ExpressionInput:
-    def __init__(self):
-        self.text = ""                   # the expression, as shown on the display
+    def __init__(self, text=""):
+        self.text = text                  # the expression, as shown on the display
         self.result = "0"                # the last result
         self.just_calculated = False     # True right after "=" shows a result
 
@@ -95,3 +95,16 @@ class ExpressionInput:
             self.just_calculated = False   # bad expression: show nothing, the user keeps editing
             return
         self.just_calculated = True
+
+    def negate(self):
+        negative_number = re.search(r"\(-([0-9.]+)\)$", self.text)
+        if negative_number:
+            self.text = self.text[:negative_number.start()] + self.text[negative_number.start():].strip("(").strip(")").strip("-") # (-5) -> 5
+        else:
+            positive_number = re.search(r"[0-9.]+$", self.text)
+            if positive_number is None or len(self.text) + 3 > MAX_LENGTH:
+                return
+            self.text = self.text[:positive_number.start()] + "(-" + positive_number.group() + ")"  # 5 -> (-5)
+        self.just_calculated = False
+
+

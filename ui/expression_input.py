@@ -1,4 +1,5 @@
 import re
+from decimal import Decimal, InvalidOperation
 
 from calculator import calculate
 import constants
@@ -106,5 +107,28 @@ class ExpressionInput:
                 return
             self.text = self.text[:positive_number.start()] + "(-" + positive_number.group() + ")"  # 5 -> (-5)
         self.just_calculated = False
+
+
+    def percent(self):
+        matched = re.search(r"[0-9.]+$", self.text)
+        print("matched", matched)
+        if matched is None:
+            return
+
+        try:
+            value = Decimal(matched.group()) / 100
+            print("value", value)
+        except InvalidOperation:
+            return
+
+        new_text = self.text[:matched.start()] + format(value.normalize(), "f")
+        print("new_text", new_text)
+        if len(new_text) > MAX_LENGTH:
+            return
+        self.text = new_text
+        print("self.text", self.text)
+        self.just_calculated = False
+
+
 
 

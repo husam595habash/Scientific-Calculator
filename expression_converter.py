@@ -1,8 +1,7 @@
 from Stack import Stack
 from utils import is_number, to_number
 
-from constants import OPERATORS
-
+from constants import OPERATORS, FUNCTIONS
 
 
 class Converter:
@@ -23,9 +22,13 @@ class Converter:
                 if operators.is_empty():  # this condition for missing '('
                     raise ValueError("Mismatched parentheses: missing '('")
                 operators.pop() # pop '('
+                if not operators.is_empty() and operators.peek() in FUNCTIONS:
+                    output.append(operators.pop())   
             elif token == "!":
                 output.append(token)
             elif token in ("neg", "√"):
+                operators.push(token)
+            elif token in FUNCTIONS:
                 operators.push(token)
             elif token in OPERATORS:
                 while not operators.is_empty() and self.should_pop(operators.peek(), token):

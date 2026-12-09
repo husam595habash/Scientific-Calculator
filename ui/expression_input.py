@@ -1,5 +1,6 @@
 import re
 from decimal import Decimal, InvalidOperation
+from unittest import result
 
 from calculator import calculate
 import constants
@@ -23,10 +24,15 @@ class ExpressionInput:
     def add_text(self, text):
         start = self.text
         if self.just_calculated:
-            # "(" always starts a new expression; a digit continues from the result if it can
-            start = "" if text == "(" else (self.result_as_text() or "")
+            result = self.result_as_text()
+            if text[0].isalpha() or text[0] == "√":
+                if result is not None:
+                    self.text = text + result  # sin( + 5 -> sin(5
+                    self.just_calculated = False
+                return
+            start = "" if text == "(" else (result or "")
         if not self.can_add(start, text):
-            return   # this key makes no sense here: ignore the click
+            return
         self.text = start + text
         self.just_calculated = False
 
@@ -60,7 +66,7 @@ class ExpressionInput:
             return "." not in number and last != ")"          # one dot per number
         if text == "!":
             return last.isdigit() or last in (")", "!")   # factorial comes after a number
-        if text == "(":
+        if text == "(" or text[0].isalpha():
             return not (last.isdigit() or last in (")", ".", "!"))   # the engine has no 2(3)
         if text == ")":
             return start.count("(") > start.count(")") and (last.isdigit() or last in (")", ".", "!"))
@@ -128,7 +134,7 @@ class ExpressionInput:
     def one_over(self):
         last_number = re.search(r"[0-9.]+$", self.text)
         if last_number is None or len(self.text) + 4 > MAX_LENGTH:
-            return  
+            return
         self.text = self.text[:last_number.start()] + "(1/" + last_number.group() + ")"  # 4 -> (1/4)
         self.just_calculated = False
 

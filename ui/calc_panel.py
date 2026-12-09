@@ -1,5 +1,6 @@
 import tkinter as tk
 
+from constants import FUNCTIONS
 from ui import theme
 from ui.expression_input import ExpressionInput
 from ui.widgets.display import Display
@@ -90,6 +91,8 @@ class CalcPanel(tk.Frame):
         elif label == "1/x":
             self.input.one_over()
             self.refresh()
+        elif label in FUNCTIONS:
+            self.press(label + "(")   
         elif label in FUNCTION_INSERT:
             self.press(FUNCTION_INSERT[label])
 

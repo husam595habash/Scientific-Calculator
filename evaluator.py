@@ -3,7 +3,7 @@ import math
 from decimal import Decimal, getcontext, MAX_EMAX, MIN_EMIN
 from operator import add, sub, mul, truediv, mod, pow
 from Stack import Stack
-from constants import OPERATORS
+from constants import OPERATORS, FUNCTIONS
 
 DECIMAL_PRECISION = 15 # digits kept in a decimal result
 MAX_FACTORIAL = 170 # 171 doesn't fit in float
@@ -16,6 +16,7 @@ OPS = {"+": add,
        "/": truediv,
        "%": mod,
        "^": pow}
+MATH_FUNCTIONS = {"sin": math.sin, "cos": math.cos, "tan": math.tan, "log": math.log10, "ln": math.log}
 
 class Evaluator:
 
@@ -30,7 +31,7 @@ class Evaluator:
         for token in postfix:
             if isinstance(token, (int, float)):
                 stack.push(token)
-            elif token in UNARY_OPERATORS:
+            elif token in UNARY_OPERATORS + FUNCTIONS:
                 self.require_operand(stack, 1, token)
                 stack.push(self.apply_unary(token, stack.pop()))
             elif token in OPERATORS:
@@ -56,7 +57,18 @@ class Evaluator:
             return -value
         elif token == "!":
             return self.factorial(value)
+        elif token in FUNCTIONS:
+            return self.apply_function(token, value)
         return self.square_root(value)
+
+    def apply_function(self, token, value):
+        if token in ("ln", "log") and value <= 0:
+            raise ValueError(f"'{token}' needs a number above 0")
+        try:
+            result = MATH_FUNCTIONS[token](value)
+        except (OverflowError, ValueError):
+            raise ValueError("Result is too large")
+        return result
 
     def factorial(self, value):
         if isinstance(value, Decimal) or value < 0 or value != int(value):

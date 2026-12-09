@@ -1,5 +1,5 @@
 
-from constants import OPERATORS, FUNCTIONS
+from constants import OPERATORS, FUNCTIONS, CONSTANTS
 
 
 class Tokenizer:
@@ -44,9 +44,12 @@ class Tokenizer:
     def add_word(word, tokens):
         if word == "":
             return
-        if word not in FUNCTIONS:
+        if word in CONSTANTS:
+            tokens.append(str(CONSTANTS[word]))
+        elif word in FUNCTIONS:
+            tokens.append(word)
+        else:
             raise ValueError(f"Invalid word '{word}'")
-        tokens.append(word)
 
 
     @staticmethod

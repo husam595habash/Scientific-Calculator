@@ -19,9 +19,9 @@ FUNCTION_ROWS = [
     ["1/x", "x!", "%", "mod", "±", "C"],
 ]
 
-FUNCTION_INSERT = {"(": "(", ")": ")", "x²": "^2", "x³": "^3", "xʸ": "^", "mod": "%", "√": "√(", "x!": "!"}
+FUNCTION_INSERT = {"π": "π", "(": "(", ")": ")", "x²": "^2", "x³": "^3", "xʸ": "^", "mod": "%", "√": "√(", "x!": "!"}
 
-OPERATORS_BUTTONS= ["/", "×", "-", "+"]
+OPERATORS_BUTTONS = ["/", "×", "-", "+"]
 
 KEYPAD_COLUMNS_NUMBER = 4
 FUNCTION_COLUMNS_NUMBER = 6
@@ -73,9 +73,15 @@ class CalcPanel(tk.Frame):
             modes_frame.columnconfigure(column, weight=1, uniform="modes")
         self.mode_buttons = {}
         for column, label in enumerate((DEGREES, RADIANS)):
-            button = RoundedButton(modes_frame, label, command=lambda mode=label: self.on_mode(mode), style="function", radius=22)
-            button.grid(row=0, column=column, padx=3, pady=4, sticky="ew")
-            self.mode_buttons[label] = button
+            self.mode_buttons[label] = self.add_pill(modes_frame, label, column, lambda mode=label: self.on_mode(mode))
+        for column, label in ((4, "π"), (5, "Ans")):   # column 3 is kept free for "e"
+            self.add_pill(modes_frame, label, column, lambda key=label: self.on_function(key))
+
+    @staticmethod
+    def add_pill(frame, label, column, command):
+        button = RoundedButton(frame, label, command=command, style="function", radius=22)
+        button.grid(row=0, column=column, padx=3, pady=4, sticky="ew")
+        return button
 
     def build_functions(self):
         functions_frame = tk.Frame(self, bg=theme.PANEL_BG)
@@ -103,6 +109,9 @@ class CalcPanel(tk.Frame):
             self.refresh()
         elif label == "1/x":
             self.input.one_over()
+            self.refresh()
+        elif label == "Ans":
+            self.input.add_answer()
             self.refresh()
         elif label in FUNCTIONS:
             self.press(label + "(")

@@ -6,6 +6,8 @@ import constants
 
 MAX_LENGTH = 30                                   # longest expression the user can type
 SIGN_ALLOW_AFTER = ("", "(", "×", "^", "%", "/")
+TYPED_OPERATORS = constants.OPERATORS + ("×",)   # the × key types "×", the engine reads "*"
+VALUE_ENDINGS = (")", ".", "!", "π")
 
 
 class ExpressionInput:
@@ -19,7 +21,7 @@ class ExpressionInput:
         self.degrees = degrees
 
     def add(self, text):
-        if text[0] in constants.OPERATORS:     # "x²" adds "^2", so look at the first character only
+        if text[0] in TYPED_OPERATORS:     # "x²" adds "^2", so look at the first character only
             self.add_operator(text)
         else:
             self.add_text(text)
@@ -28,15 +30,26 @@ class ExpressionInput:
         start = self.text
         if self.just_calculated:
             result = self.result_as_text()
-            if text[0].isalpha() or text[0] == "√":
+            if (text[0].isalpha() and text != "π") or text[0] == "√":
                 if result is not None:
                     self.text = text + result  # sin( + 5 -> sin(5
                     self.just_calculated = False
                 return
-            start = "" if text == "(" else (result or "")
+            start = "" if text in ("(", "π") else (result or "")
         if not self.can_add(start, text):
             return
         self.text = start + text
+        self.just_calculated = False
+
+    def add_answer(self):
+        answer = self.result_as_text()
+        start = "" if self.just_calculated else self.text   # after "=" the answer starts a new expression
+        last = start[-1:]
+        if answer is None or last.isdigit() or last in VALUE_ENDINGS:
+            return
+        if len(start) + len(answer) > MAX_LENGTH:
+            return
+        self.text = start + answer
         self.just_calculated = False
 
     def add_operator(self, text):
@@ -51,7 +64,7 @@ class ExpressionInput:
         last = self.text[-1:]
         negative_ok = symbol == "-" and last in SIGN_ALLOW_AFTER    # -3, (-3, 2^-3
         if not negative_ok:
-            while self.text[-1:] in constants.OPERATORS:
+            while self.text[-1:] in TYPED_OPERATORS:
                 self.text = self.text[:-1]   # 7+ then × replaces + with ×
             if self.text == "" or self.text.endswith("("):
                 return   # nothing to operate on yet: ignore the click
@@ -66,14 +79,14 @@ class ExpressionInput:
             return False   # expression is too long
         if text == ".":
             number = re.search(r"[0-9.]*$", start).group()   # the number being typed
-            return "." not in number and last != ")"          # one dot per number
+            return "." not in number and last not in (")", "π")   # one dot per number
         if text == "!":
             return last.isdigit() or last in (")", "!")   # factorial comes after a number
         if text == "(" or text[0].isalpha():
-            return not (last.isdigit() or last in (")", ".", "!"))   # the engine has no 2(3)
+            return not (last.isdigit() or last in VALUE_ENDINGS)   # the engine has no 2(3)
         if text == ")":
-            return start.count("(") > start.count(")") and (last.isdigit() or last in (")", ".", "!"))
-        return last not in (")", "!")   # a digit right after ")" or "!" would need an invisible ×
+            return start.count("(") > start.count(")") and (last.isdigit() or last in VALUE_ENDINGS)
+        return last not in (")", "!", "π")   # a digit right after ")", "!" or "π" would need an invisible ×
 
     def result_as_text(self):
         if "E" in self.result or "e" in self.result:
@@ -93,7 +106,7 @@ class ExpressionInput:
 
     def equals(self):
         expression = self.text
-        if expression[-1:] in constants.OPERATORS + ("(",):
+        if expression[-1:] in TYPED_OPERATORS + ("(",):
             return  # reject expressions like 808+ or 10%
         expression += ")" * (expression.count("(") - expression.count(")"))   # "(2+3" is calculated as "(2+3)"
 

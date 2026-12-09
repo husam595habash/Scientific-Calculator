@@ -75,7 +75,6 @@ class CalcPanel(tk.Frame):
                 button.grid(row=row, column=column, padx=3, pady=4, sticky="ew")
 
     def on_function(self, label):
-        print("label", label)
         if label == "C":
             self.input.clear()
             self.refresh()
@@ -86,8 +85,10 @@ class CalcPanel(tk.Frame):
             self.input.negate()
             self.refresh()
         elif label == "%":
-            print("% CALLED")
             self.input.percent()
+            self.refresh()
+        elif label == "1/x":
+            self.input.one_over()
             self.refresh()
         elif label in FUNCTION_INSERT:
             self.press(FUNCTION_INSERT[label])

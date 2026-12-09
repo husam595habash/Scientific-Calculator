@@ -111,24 +111,26 @@ class ExpressionInput:
 
     def percent(self):
         matched = re.search(r"[0-9.]+$", self.text)
-        print("matched", matched)
         if matched is None:
             return
 
         try:
             value = Decimal(matched.group()) / 100
-            print("value", value)
         except InvalidOperation:
             return
 
         new_text = self.text[:matched.start()] + format(value.normalize(), "f")
-        print("new_text", new_text)
         if len(new_text) > MAX_LENGTH:
             return
         self.text = new_text
-        print("self.text", self.text)
         self.just_calculated = False
 
+    def one_over(self):
+        last_number = re.search(r"[0-9.]+$", self.text)
+        if last_number is None or len(self.text) + 4 > MAX_LENGTH:
+            return  
+        self.text = self.text[:last_number.start()] + "(1/" + last_number.group() + ")"  # 4 -> (1/4)
+        self.just_calculated = False
 
 
 

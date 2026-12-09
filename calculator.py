@@ -4,10 +4,10 @@ from evaluator import Evaluator
 from utils import format_result
 
 
-def calculate(expression):
+def calculate(expression, degree=True):
     tokens = Tokenizer().tokenize(expression)
     postfix = Converter().convert(tokens)
-    result = Evaluator().evaluate(postfix)
+    result = Evaluator(degree).evaluate(postfix)
     return format_result(result)
 
 

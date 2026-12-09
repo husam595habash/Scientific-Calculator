@@ -1,6 +1,6 @@
 import tkinter as tk
 
-from constants import FUNCTIONS, DEGREES, RADIANS
+from constants import FUNCTIONS, DEGREES, RADIANS, TIMES
 from ui import theme
 from ui.expression_input import ExpressionInput
 from ui.widgets.display import Display
@@ -19,7 +19,14 @@ FUNCTION_ROWS = [
     ["1/x", "x!", "%", "mod", "±", "C"],
 ]
 
-FUNCTION_INSERT = {"π": "π", "(": "(", ")": ")", "x²": "^2", "x³": "^3", "xʸ": "^", "mod": "%", "√": "√(", "x!": "!"}
+KEY_MAP = {
+    "Return": "=",
+    "KP_Enter": "=",
+    "BackSpace": "⌫",
+    "Escape": "C",
+}
+
+FUNCTION_INSERT = {"π": "π", "e": "e", "(": "(", ")": ")", "x²": "^2", "x³": "^3", "xʸ": "^", "mod": "%", "√": "√(", "x!": "!"}
 
 OPERATORS_BUTTONS = ["/", "×", "-", "+"]
 
@@ -74,7 +81,7 @@ class CalcPanel(tk.Frame):
         self.mode_buttons = {}
         for column, label in enumerate((DEGREES, RADIANS)):
             self.mode_buttons[label] = self.add_pill(modes_frame, label, column, lambda mode=label: self.on_mode(mode))
-        for column, label in ((4, "π"), (5, "Ans")):   # column 3 is kept free for "e"
+        for column, label in ((3, "e"), (4, "π"), (5, "Ans")):
             self.add_pill(modes_frame, label, column, lambda key=label: self.on_function(key))
 
     @staticmethod
@@ -129,6 +136,18 @@ class CalcPanel(tk.Frame):
     def press(self, text):
         self.input.add(text)
         self.refresh()
+
+    def on_key(self, event):
+        if event.keysym in KEY_MAP:
+            label = KEY_MAP[event.keysym]
+            if label == "=":
+                self.on_equals()
+            else:
+                self.on_function(label)
+        elif event.char == "*":
+            self.press(TIMES)
+        elif event.char and event.char in "0123456789.+-/^%()!":
+            self.press(event.char)
 
     def refresh(self):
         self.display.set_expression(self.input.text)

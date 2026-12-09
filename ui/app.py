@@ -23,3 +23,5 @@ class App(tk.Tk):
 
         self.plot_panel = PlotPanel(self)
         self.plot_panel.grid(row=0, column=1, sticky="nsew", padx=(theme.PADDING // 2, theme.PADDING), pady=theme.PADDING)
+
+        self.bind("<Key>", self.calc_panel.on_key)

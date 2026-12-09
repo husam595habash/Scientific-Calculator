@@ -20,7 +20,10 @@ FUNCTION_ROWS = [
 
 FUNCTION_INSERT = {"(": "(", ")": ")", "x²": "^2", "x³": "^3", "xʸ": "^", "mod": "%", "√": "√(", "x!": "!"}
 
-OPERATORS = ["÷", "×", "−", "+"]
+OPERATORS_BUTTONS= ["/", "×", "-", "+"]
+
+KEYPAD_COLUMNS_NUMBER = 4
+FUNCTION_COLUMNS_NUMBER = 6
 
 
 class CalcPanel(tk.Frame):
@@ -39,7 +42,7 @@ class CalcPanel(tk.Frame):
 
         keypad = tk.Frame(self, bg=theme.PANEL_BG)
         keypad.pack(fill="x", padx=theme.PADDING)
-        for column in range(4):
+        for column in range(KEYPAD_COLUMNS_NUMBER):
             keypad.columnconfigure(column, weight=1, uniform="keys")
         self.build_numbers(keypad)
         self.build_operators(keypad)
@@ -52,7 +55,7 @@ class CalcPanel(tk.Frame):
                 button.grid(row=row, column=column, padx=3, pady=4, sticky="ew")
 
     def build_operators(self, keypad):
-        for row, text in enumerate(OPERATORS):
+        for row, text in enumerate(OPERATORS_BUTTONS):
             button = RoundedButton(keypad, text, command=lambda t=text: self.press(t), style="operator")
             button.grid(row=row, column=3, padx=3, pady=4, sticky="ew")
 
@@ -61,14 +64,14 @@ class CalcPanel(tk.Frame):
         button.grid(row=3, column=2, padx=3, pady=4, sticky="ew")   # the empty spot next to "."
 
     def build_functions(self):
-        functions = tk.Frame(self, bg=theme.PANEL_BG)
-        functions.pack(fill="x", padx=theme.PADDING)
-        for column in range(6):
-            functions.columnconfigure(column, weight=1, uniform="functions")
+        functions_frame = tk.Frame(self, bg=theme.PANEL_BG)
+        functions_frame.pack(fill="x", padx=theme.PADDING)
+        for column in range(FUNCTION_COLUMNS_NUMBER):
+            functions_frame.columnconfigure(column, weight=1, uniform="functions")
         for row, labels in enumerate(FUNCTION_ROWS):
             for column, label in enumerate(labels):
                 style = "clear" if label == "C" else "function"
-                button = RoundedButton(functions, label, command=lambda l=label: self.on_function(l), style=style)
+                button = RoundedButton(functions_frame, label, command=lambda function_label=label: self.on_function(function_label), style=style)
                 button.grid(row=row, column=column, padx=3, pady=4, sticky="ew")
 
     def on_function(self, label):

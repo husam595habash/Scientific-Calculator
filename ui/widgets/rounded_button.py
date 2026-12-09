@@ -14,7 +14,7 @@ class RoundedButton(tk.Canvas):
         self.fill, self.fg = theme.BUTTON_STYLES[style]
 
         self.bind("<Configure>", lambda event: self.draw())
-        self.bind("<ButtonRelease-1>", self.on_click)
+        self.bind("<ButtonRelease-1>", self.on_click) # use on click for validation and sending event to it
 
     def draw(self):
         self.delete("all")
@@ -24,6 +24,10 @@ class RoundedButton(tk.Canvas):
         self.create_text(w / 2, (h - 2) / 2, text=self.text, fill=self.fg, font=self.font)
 
     def on_click(self, event):
-        inside = 0 <= event.x < self.winfo_width() and 0 <= event.y < self.winfo_height()
+        inside = (
+                0 <= event.x < self.winfo_width()
+                and 0 <= event.y < self.winfo_height()
+        )
+
         if inside and self.command:
             self.command()

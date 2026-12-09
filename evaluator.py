@@ -1,39 +1,43 @@
+
 import math
 from decimal import Decimal, getcontext, MAX_EMAX, MIN_EMIN
 from operator import add, sub, mul, truediv, mod, pow
 from Stack import Stack
 from constants import OPERATORS
 
-getcontext().prec = 15
-getcontext().Emax = MAX_EMAX
-getcontext().Emin = MIN_EMIN
-OPS = {"+": add, "-": sub, "*": mul, "/": truediv, "%": mod, "^": pow}
-
+DECIMAL_PRECISION = 15 # digits kept in a decimal result
+MAX_FACTORIAL = 170 # 171 doesn't fit in float
+LAST_EXACT_FACTORIAL = 20 # bigger factorials are shown in exponent form
+MAX_FLOAT_POWER_DIGITS = 300 # a power with more digits than this is calculated as a decimal
+UNARY_OPERATORS = ("neg", "!", "√")
+OPS = {"+": add,
+       "-": sub,
+       "*": mul,
+       "/": truediv,
+       "%": mod,
+       "^": pow}
 
 class Evaluator:
+
+    def __init__(self):
+        context = getcontext()
+        context.prec = DECIMAL_PRECISION
+        context.Emax = MAX_EMAX
+        context.Emin = MIN_EMIN
+
     def evaluate(self, postfix):
         stack = Stack()
         for token in postfix:
             if isinstance(token, (int, float)):
                 stack.push(token)
-            elif token == "neg":
-                if stack.size() < 1:
-                    raise ValueError("Missing operand for '-'")
-                stack.push(-stack.pop())
-            elif token == "!":
-                if stack.size() < 1:
-                    raise ValueError("Missing operand for '!'")
-                stack.push(self.factorial(stack.pop()))
-            elif token == "√":
-                if stack.size() < 1:
-                    raise ValueError("Missing operand for '√'")
-                stack.push(self.square_root(stack.pop()))
+            elif token in UNARY_OPERATORS:
+                self.require_operand(stack, 1, token)
+                stack.push(self.apply_unary(token, stack.pop()))
             elif token in OPERATORS:
-                if stack.size() < 2:
-                    raise ValueError(f"Missing operand for '{token}'")
-                b = stack.pop()
-                a = stack.pop()
-                stack.push(self.apply(token, a, b))
+                self.require_operand(stack, 2, token)
+                right_operand = stack.pop()
+                left_operand = stack.pop()
+                stack.push(self.apply(token, left_operand, right_operand))
             else:
                 raise ValueError(f"Unknown operator '{token}'")
 
@@ -41,13 +45,26 @@ class Evaluator:
             raise ValueError("Invalid expression")
         return stack.pop()
 
+
+    @staticmethod
+    def require_operand(stack, count, token):
+        if stack.size() < count:
+            raise ValueError(f"Missing operand for '{token}'")
+
+    def apply_unary(self, token, value):
+        if token == "neg":
+            return -value
+        elif token == "!":
+            return self.factorial(value)
+        return self.square_root(value)
+
     def factorial(self, value):
         if isinstance(value, Decimal) or value < 0 or value != int(value):
-            raise ValueError("Factorial needs a whole number from 0 to 170")
-        if value > 170:
+            raise ValueError(f"Factorial needs a whole number from 0 to {MAX_FACTORIAL}")
+        if value > MAX_FACTORIAL:
             raise ValueError("Factorial is too large")   # 171! does not fit in a float
         result = math.factorial(int(value))
-        return result if value <= 20 else float(result)   # big ones are shown in exponent form
+        return result if value <= LAST_EXACT_FACTORIAL else float(result)   # big numbers are shown in exponent form
 
     def square_root(self, value):
         if value < 0:
@@ -59,26 +76,44 @@ class Evaluator:
         except OverflowError:   # integer too big for a float
             return Decimal(value).sqrt()
 
-    def apply(self, operator, a, b):
-        if (operator in ("/", "%") and b == 0) or (operator == "^" and a == 0 and b < 0):
+    def apply(self, operator, left_operand, right_operand):
+        self.check_operands(operator, left_operand, right_operand)
+
+        if self.needs_decimal(operator, left_operand, right_operand):
+            return self.apply_as_decimal(operator, left_operand, right_operand)
+        result = OPS[operator](left_operand, right_operand)
+        return result
+
+
+    @staticmethod
+    def needs_decimal(operator, left_operand, right_operand):
+        if isinstance(left_operand, Decimal) or isinstance(right_operand, Decimal):
+            return True
+        if operator != "^" or left_operand == 0:
+            return False
+
+        return abs(right_operand * math.log10(abs(left_operand))) > MAX_FLOAT_POWER_DIGITS
+
+
+    @staticmethod
+    def apply_as_decimal(operator, left_operand, right_operand):
+        try:
+            return OPS[operator](Decimal(str(left_operand)), Decimal(str(right_operand)))
+        except ArithmeticError: raise ValueError("Result is too large")
+
+
+    @staticmethod
+    def check_operands(operator, left_operand, right_operand):
+        divides_by_zero = operator in ("/", "%") and right_operand == 0
+        zero_to_negative_power = operator == "^" and left_operand == 0 and right_operand < 0   # 0^-2 = 1/(0^2)
+        negative_base_with_fractional = operator == "^" and left_operand < 0 and right_operand != int(right_operand)   # √(-8)
+        if divides_by_zero or zero_to_negative_power:
             raise ValueError(f"Division by zero for '{operator}'")
-        if operator == "^" and a < 0 and b != int(b):
+        if negative_base_with_fractional:
             raise ValueError("Negative base with fractional exponent")
 
-        too_big = (isinstance(a, Decimal) or isinstance(b, Decimal)
-                   or (operator == "^" and a != 0 and abs(b * math.log10(abs(a))) > 300))
-        if too_big:
-            try:
-                return OPS[operator](Decimal(str(a)), Decimal(str(b)))
-            except ArithmeticError:  # Overflow, InvalidOperation
-                raise ValueError("Result is too large")
-
-        result = OPS[operator](a, b)
-        if operator == "/" and result.is_integer():
-            return int(result)
-        return result
 
 
 if __name__ == "__main__":
     evaluator = Evaluator()
-    print(evaluator.evaluate([999999, 999, "^"]))
+    print(evaluator.evaluate([999999, 10, "/"]))

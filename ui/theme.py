@@ -1,5 +1,4 @@
 # Colors, fonts and sizes used by the whole UI.
-
 WINDOW_TITLE = "Scientific Calculator"
 WINDOW_SIZE = "1100x700"
 WINDOW_MIN_SIZE = (900, 600)

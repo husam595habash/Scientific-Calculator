@@ -1,10 +1,10 @@
 import re
 
 from calculator import calculate
+import constants
 
-OPERATOR_KEYS = ("÷", "×", "−", "+", "^", "%")   # symbols that need a number before them
-ENGINE_SYMBOLS = {"×": "*", "÷": "/", "−": "-"}  # what the engine understands
 MAX_LENGTH = 30                                   # longest expression the user can type
+SIGN_ALLOW_AFTER = ("", "(", "×", "^", "%")
 
 
 class ExpressionInput:
@@ -14,7 +14,7 @@ class ExpressionInput:
         self.just_calculated = False     # True right after "=" shows a result
 
     def add(self, text):
-        if text[0] in OPERATOR_KEYS:     # "x²" adds "^2", so look at the first character only
+        if text[0] in constants.OPERATORS:     # "x²" adds "^2", so look at the first character only
             self.add_operator(text)
         else:
             self.add_text(text)
@@ -39,9 +39,9 @@ class ExpressionInput:
             self.just_calculated = False
 
         last = self.text[-1:]
-        negative_ok = symbol == "−" and (last in ("", "(") or last in ("×", "÷", "^", "%"))   # -3, (-3, 2^-3
+        negative_ok = symbol == "-" and last in SIGN_ALLOW_AFTER    # -3, (-3, 2^-3
         if not negative_ok:
-            while self.text[-1:] in OPERATOR_KEYS:
+            while self.text[-1:] in constants.OPERATORS:
                 self.text = self.text[:-1]   # 7+ then × replaces + with ×
             if self.text == "" or self.text.endswith("("):
                 return   # nothing to operate on yet: ignore the click
@@ -50,7 +50,7 @@ class ExpressionInput:
         self.text += text
 
     def can_add(self, start, text):
-        """True if text can be typed after start (a digit, a dot or a parenthesis)."""
+        ## True if text can be typed after start (a digit, a dot or a parenthesis)
         last = start[-1:]
         if len(start) + len(text) > MAX_LENGTH:
             return False   # expression is too long
@@ -66,12 +66,11 @@ class ExpressionInput:
         return last not in (")", "!")   # a digit right after ")" or "!" would need an invisible ×
 
     def result_as_text(self):
-        """The last result as expression text, or None if it cannot be used in a calculation."""
         if "E" in self.result or "e" in self.result:
             return None   # exponent form: the engine cannot read it
         if len(self.result) > MAX_LENGTH:
             return None   # too long to continue from
-        return self.result.replace("-", "−")   # same minus sign as the display
+        return self.result
 
     def backspace(self):
         self.text = self.text[:-1]   # delete the last character
@@ -84,11 +83,12 @@ class ExpressionInput:
 
     def equals(self):
         expression = self.text
-        while expression[-1:] in OPERATOR_KEYS + ("(",):
-            expression = expression[:-1]   # "8884^" is calculated as "8884"
+        if expression[-1:] in constants.OPERATORS + ("(",):
+            return  # reject expressions like 808+ or 10%
         expression += ")" * (expression.count("(") - expression.count(")"))   # "(2+3" is calculated as "(2+3)"
-        for symbol, engine_symbol in ENGINE_SYMBOLS.items():
-            expression = expression.replace(symbol, engine_symbol)
+
+        expression = expression.replace("×", "*")  # engine understands * not ×
+
         try:
             self.result = calculate(expression)
         except ValueError:

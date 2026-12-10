@@ -1,7 +1,7 @@
-from tokenizer import Tokenizer
-from expression_converter import Converter
-from evaluator import Evaluator
-from utils import format_result
+from .tokenizer import Tokenizer
+from .expression_converter import Converter
+from .evaluator import Evaluator
+from .utils import format_result
 
 
 def calculate(expression, degree=True):

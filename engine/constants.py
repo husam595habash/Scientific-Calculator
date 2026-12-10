@@ -1,6 +1,6 @@
 import math
 
-from enums import Operator, Function
+from .enums import Operator, Function
 
 TIMES = "×"   # what the user sees on the display; the engine reads "*"
 DEGREES = "DEG"

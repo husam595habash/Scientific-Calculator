@@ -1,7 +1,7 @@
-from Stack import Stack
-from utils import is_number, to_number
+from .Stack import Stack
+from .utils import is_number, to_number
 
-from enums import Operator, Unary, Function
+from .enums import Operator, Unary, Function
 
 
 class Converter:

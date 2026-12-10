@@ -1,8 +1,8 @@
 import re
 from decimal import Decimal, InvalidOperation
 
-from calculator import calculate
-import constants
+from engine.calculator import calculate
+from engine import constants
 
 MAX_LENGTH = 30  # longest expression the user can type
 SIGN_ALLOW_AFTER = ("", "(", "×", "^", "%", "/")

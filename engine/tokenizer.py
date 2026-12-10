@@ -1,5 +1,5 @@
-from enums import Operator, Unary, Function, find
-from constants import CONSTANTS
+from .enums import Operator, Unary, Function, find
+from .constants import CONSTANTS
 
 
 class Tokenizer:

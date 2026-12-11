@@ -55,7 +55,3 @@ class Converter:
     def get_precedence(op):
         return getattr(op, "precedence", 0)   # "(" and functions have none
 
-
-if __name__ == "__main__":
-    from tokenizer import Tokenizer
-    print(Converter().convert(Tokenizer().tokenize("-(2-3)")))

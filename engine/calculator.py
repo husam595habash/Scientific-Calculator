@@ -9,14 +9,3 @@ def calculate(expression, degree=True):
     postfix = Converter().convert(tokens)
     result = Evaluator(degree).evaluate(postfix)
     return format_result(result)
-
-
-if __name__ == "__main__":
-    while True:
-        text = input("expression (empty to quit): ")
-        if not text.strip():
-            break
-        try:
-            print("=", calculate(text))
-        except ValueError as error:
-            print("Error:", error)

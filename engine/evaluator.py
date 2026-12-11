@@ -126,9 +126,3 @@ class Evaluator:
         if negative_base_with_fractional:
             raise ValueError("Negative base with fractional exponent")
 
-
-if __name__ == "__main__":
-    from tokenizer import Tokenizer
-    from expression_converter import Converter
-    tokens = Tokenizer().tokenize("999999/10")
-    print(Evaluator().evaluate(Converter().convert(tokens)))

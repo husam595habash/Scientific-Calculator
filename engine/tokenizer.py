@@ -65,8 +65,3 @@ class Tokenizer:
             tokens.append(find(Unary, ch))
         elif ch != " ":
             raise ValueError(f"Unexpected character '{ch}'")
-
-
-if __name__ == "__main__":
-    expression = input("Expression: ")
-    print(Tokenizer().tokenize(expression))

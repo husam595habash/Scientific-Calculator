@@ -1,3 +1,4 @@
+from engine import constants
 from .enums import Operator, Unary, Function, find
 from .constants import CONSTANTS
 
@@ -42,7 +43,9 @@ class Tokenizer:
     def add_word(word, tokens):
         if word == "":
             return
-        if word in CONSTANTS:
+        if word == constants.VARIABLE:
+            tokens.append(word)
+        elif word in CONSTANTS:
             tokens.append(str(CONSTANTS[word]))
         elif find(Function, word):
             tokens.append(find(Function, word))

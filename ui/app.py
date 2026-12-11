@@ -14,8 +14,8 @@ class App(tk.Tk):
         self.minsize(*theme.WINDOW_MIN_SIZE)
         self.configure(bg=theme.BG)
 
-        self.columnconfigure(0, weight=2, uniform="panels")
-        self.columnconfigure(1, weight=3, uniform="panels")
+        self.columnconfigure(0, weight=3, uniform="panels")
+        self.columnconfigure(1, weight=7, uniform="panels")
         self.rowconfigure(0, weight=1)
 
         self.calc_panel = CalcPanel(self)

@@ -1,7 +1,9 @@
 import math
 from decimal import Decimal, getcontext, MAX_EMAX, MIN_EMIN
-from Stack import Stack
-from enums import Operator, Unary, Function
+
+from engine import constants
+from .Stack import Stack
+from .enums import Operator, Unary, Function
 
 DECIMAL_PRECISION = 15 # digits kept in a decimal result
 MAX_FACTORIAL = 170 # 171 doesn't fit in float
@@ -19,7 +21,7 @@ class Evaluator:
         context.Emax = MAX_EMAX
         context.Emin = MIN_EMIN
 
-    def evaluate(self, postfix):
+    def evaluate(self, postfix, x=None):
         stack = Stack()
         for token in postfix:
             if isinstance(token, (int, float)):
@@ -32,6 +34,11 @@ class Evaluator:
                 right_operand = stack.pop()
                 left_operand = stack.pop()
                 stack.push(self.apply(token, left_operand, right_operand))
+            elif token == constants.VARIABLE:
+                if x is None:
+                    raise ValueError("x is not defined")
+                stack.push(x)
+
             else:
                 raise ValueError(f"Unknown operator '{token}'")
 

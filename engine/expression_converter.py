@@ -1,7 +1,8 @@
-from Stack import Stack
-from utils import is_number, to_number
+from engine import constants
+from .Stack import Stack
+from .utils import is_number, to_number
 
-from enums import Operator, Unary, Function
+from .enums import Operator, Unary, Function
 
 
 class Converter:
@@ -29,6 +30,8 @@ class Converter:
                 operators.pop()  # pop '('
                 if not operators.is_empty() and isinstance(operators.peek(), Function):
                     output.append(operators.pop())
+            elif token == constants.VARIABLE:
+                output.append(token)
             elif is_number(token):
                 output.append(to_number(token))
             else:

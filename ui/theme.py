@@ -1,7 +1,7 @@
 # Colors, fonts and sizes used by the whole UI.
 WINDOW_TITLE = "Scientific Calculator"
-WINDOW_SIZE = "1100x700"
-WINDOW_MIN_SIZE = (900, 600)
+WINDOW_SIZE = "1700x850"
+WINDOW_MIN_SIZE = (1400, 750)
 
 # colors
 BG = "#F3F5F6"
@@ -33,3 +33,9 @@ BUTTON_STYLES = {
     "clear":    ("#FADADA", "#C0392B"),
     "toggle":   ("#E6EAEC", "#1F2A30"),
 }
+
+PLOT_COLORS = ["#1B5E4A", "#C0392B", "#2E86DE", "#E1B12C", "#8E44AD", "#16A085"]
+
+# plot grid + axis lines
+PLOT_GRID_MAJOR = "#D5D5D5"
+PLOT_AXIS_LINE = "#3A3A3A"

@@ -1,6 +1,6 @@
 import tkinter as tk
 
-from constants import FUNCTIONS, DEGREES, RADIANS, TIMES
+from engine.constants import FUNCTIONS, DEGREES, RADIANS, TIMES
 from ui import theme
 from ui.expression_input import ExpressionInput
 from ui.widgets.display import Display

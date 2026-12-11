@@ -5,8 +5,8 @@ from ui.widgets.shapes import rounded_rect
 
 
 class RoundedButton(tk.Canvas):
-    def __init__(self, parent, text, command=None, style="number", font=None, radius=18):
-        super().__init__(parent, width=60, height=44, bg=parent["bg"], highlightthickness=0)
+    def __init__(self, parent, text, command=None, style="number", font=None, radius=18, width=60, height=44):
+        super().__init__(parent, width=width, height=height, bg=parent["bg"], highlightthickness=0)
         self.text = text
         self.command = command
         self.font = font or theme.FONT_BUTTON

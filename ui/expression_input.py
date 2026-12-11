@@ -1,8 +1,8 @@
 import re
 from decimal import Decimal, InvalidOperation
 
-from calculator import calculate
-import constants
+from engine.calculator import calculate
+from engine import constants
 
 MAX_LENGTH = 30  # longest expression the user can type
 SIGN_ALLOW_AFTER = ("", "(", "×", "^", "%", "/")
@@ -20,6 +20,10 @@ class ExpressionInput:
 
     def set_degrees(self, degrees):
         self.degrees = degrees
+
+    def fits(self, *pieces):
+        """True if joining these pieces would stay within MAX_LENGTH."""
+        return sum(len(piece) for piece in pieces) <= MAX_LENGTH
 
     def add(self, text):
         if text[0] in TYPED_OPERATORS:     # "x²" adds "^2", so look at the first character only
@@ -48,7 +52,7 @@ class ExpressionInput:
         last = start[-1:]
         if answer is None or last.isdigit() or last in VALUE_ENDINGS:
             return
-        if len(start) + len(answer) > MAX_LENGTH:
+        if not self.fits(start, answer):
             return
         self.text = start + answer
         self.just_calculated = False
@@ -69,14 +73,14 @@ class ExpressionInput:
                 self.text = self.text[:-1]   # 7+ then × replaces + with ×
             if self.text == "" or self.text.endswith("("):
                 return   # nothing to operate on yet: ignore the click
-        if len(self.text) + len(text) > MAX_LENGTH:
+        if not self.fits(self.text, text):
             return   # expression is too long: ignore the click
         self.text += text
 
     def can_add(self, start, text):
         ## True if text can be typed after start (a digit, a dot or a parenthesis)
         last = start[-1:]
-        if len(start) + len(text) > MAX_LENGTH:
+        if not self.fits(start, text):
             return False   # expression is too long
         if text == ".":
             number = re.search(r"[0-9.]*$", start).group()   # the number being typed
@@ -126,7 +130,7 @@ class ExpressionInput:
             self.text = self.text[:negative_number.start()] + self.text[negative_number.start():].strip("(").strip(")").strip("-") # (-5) -> 5
         else:
             positive_number = re.search(r"[0-9.]+$", self.text)
-            if positive_number is None or len(self.text) + 3 > MAX_LENGTH:
+            if positive_number is None or not self.fits(self.text[:positive_number.start()], "(-", positive_number.group(), ")"):
                 return
             self.text = self.text[:positive_number.start()] + "(-" + positive_number.group() + ")"  # 5 -> (-5)
         self.just_calculated = False
@@ -143,14 +147,14 @@ class ExpressionInput:
             return
 
         new_text = self.text[:matched.start()] + format(value.normalize(), "f")
-        if len(new_text) > MAX_LENGTH:
+        if not self.fits(new_text):
             return
         self.text = new_text
         self.just_calculated = False
 
     def one_over(self):
         last_number = re.search(r"[0-9.]+$", self.text)
-        if last_number is None or len(self.text) + 4 > MAX_LENGTH:
+        if last_number is None or not self.fits(self.text[:last_number.start()], "(1/", last_number.group(), ")"):
             return
         self.text = self.text[:last_number.start()] + "(1/" + last_number.group() + ")"  # 4 -> (1/4)
         self.just_calculated = False
